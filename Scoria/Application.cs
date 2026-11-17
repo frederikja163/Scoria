@@ -31,6 +31,8 @@ public sealed class Application
         new MouseInputProvider(),
         new PasteInputProvider());
 
+    public event Action<Exception>? UnhandledException = null;
+
     /// <summary>
     /// Initializes a new <see cref="Application"/> with the specified options.
     /// </summary>
@@ -61,20 +63,36 @@ public sealed class Application
     /// </summary>
     public void Start()
     {
-        IsRunning = true;
-        Current = this;
-        _driver.OnEvent += DriverOnOnEvent;
-        while (IsRunning)
+        try
         {
-            // TODO: Because resize does not stop the polling we need a timespan here.
-            // The correct solution would be for the platform drivers to stop the polling when resize is detected.
-            _driver.PollInput(TimeSpan.FromMilliseconds(100));
-            Surface surface = Window.GetSurface(_driver.Width, _driver.Height);
-            _driver.Frame(surface);
-        }
+            IsRunning = true;
+            Current = this;
+            _driver.OnEvent += DriverOnOnEvent;
+            while (IsRunning)
+            {
+                // TODO: Because resize does not stop the polling we need a timespan here.
+                // The correct solution would be for the platform drivers to stop the polling when resize is detected.
+                try
+                {
+                    _driver.PollInput(TimeSpan.FromMilliseconds(100));
+                    Surface surface = Window.GetSurface(_driver.Width, _driver.Height);
+                    _driver.Frame(surface);
+                }
+                catch (Exception exception)
+                {
+                    if (UnhandledException is null)
+                        throw;
+                    UnhandledException.Invoke(exception);
+                }
+            }
 
-        _driver.OnEvent -= DriverOnOnEvent;
-        Current = null;
+            _driver.OnEvent -= DriverOnOnEvent;
+            Current = null;
+        }
+        finally
+        {
+            _driver.Restore();
+        }
     }
 
     /// <summary>Stops the application main loop, causing <see cref="Start"/> to return.</summary>

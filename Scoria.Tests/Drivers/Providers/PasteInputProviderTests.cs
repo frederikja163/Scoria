@@ -29,12 +29,6 @@ public class PasteInputProviderTests
     }
 
     [Test]
-    public void Order_ReturnsZero()
-    {
-        Assert.That(_provider.Order, Is.EqualTo(0));
-    }
-
-    [Test]
     public void HandleInput_ValidPaste_ReturnsPasteEventArgs()
     {
         EventArgs? result = Handle(_provider, "\x1b[200~hello world\x1b[201~");

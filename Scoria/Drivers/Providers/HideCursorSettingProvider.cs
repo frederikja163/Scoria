@@ -4,7 +4,6 @@ namespace Scoria.Drivers.Providers;
 
 internal sealed class HideCursorSettingProvider : IInputProvider
 {
-    public int Order => int.MinValue;
     public bool Enable => true;
 
     public void Init(IConsoleDriver driver)

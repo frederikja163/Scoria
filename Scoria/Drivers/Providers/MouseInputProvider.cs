@@ -8,7 +8,6 @@ internal sealed class MouseInputProvider : IInputProvider
     private static int _mouseY = int.MaxValue;
 
     public bool Enable => true;
-    public int Order => 0;
 
     public void Init(IConsoleDriver driver)
     {
@@ -39,7 +38,7 @@ internal sealed class MouseInputProvider : IInputProvider
             _mouseY = cy;
             return args;
         }
-        if ((Button)cb is Button.Left or Button.Right or Button.Middle)
+        if ((Button)(cb & 3) is Button.Left or Button.Right or Button.Middle)
         {
             return new MouseButtonEventArgs((Button)cb, cx, cy, down);
         }

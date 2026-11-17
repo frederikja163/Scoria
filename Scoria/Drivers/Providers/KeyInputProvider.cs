@@ -34,7 +34,6 @@ internal sealed class KeyInputProvider : IInputProvider
         ("\x1b[22~", Key.F12),
     };
 
-    public int Order => 0;
     public bool Enable => true;
 
     public void Init(IConsoleDriver driver)

@@ -29,12 +29,6 @@ public class MouseInputProviderTests
     }
 
     [Test]
-    public void Order_ReturnsZero()
-    {
-        Assert.That(_provider.Order, Is.EqualTo(0));
-    }
-
-    [Test]
     public void HandleInput_MouseMove_ReturnsMouseMoveEventArgs()
     {
         EventArgs? result = Handle(_provider, "\x1b[<32;10;20M");

@@ -137,9 +137,9 @@ public sealed class GridElement : Element
 
         (int minCol, int cols) = node.Columns.GetOffsetAndLength(Columns);
         (int minRow, int rows) = node.Rows.GetOffsetAndLength(Rows);
-        for (int c = 0; c <= cols; c++)
+        for (int c = 0; c < cols; c++)
         {
-            for (int r = 0; r <= rows; r++)
+            for (int r = 0; r < rows; r++)
             {
                 List<Node> nodes = _nodes[c + minCol, r + minRow];
                 nodes.Remove(node);

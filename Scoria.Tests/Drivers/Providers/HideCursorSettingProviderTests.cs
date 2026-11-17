@@ -12,11 +12,4 @@ public class HideCursorSettingProviderTests
         var provider = new HideCursorSettingProvider();
         Assert.That(provider.Enable, Is.True);
     }
-
-    [Test]
-    public void Order_ReturnsMinValue()
-    {
-        var provider = new HideCursorSettingProvider();
-        Assert.That(provider.Order, Is.EqualTo(int.MinValue));
-    }
 }

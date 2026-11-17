@@ -28,12 +28,6 @@ public class KeyInputProviderTests
         Assert.That(_provider.Enable, Is.True);
     }
 
-    [Test]
-    public void Order_ReturnsZero()
-    {
-        Assert.That(_provider.Order, Is.EqualTo(0));
-    }
-
     [TestCase('a', Key.A)]
     [TestCase('Q', Key.Q | Key.Shift)]
     [TestCase('5', Key.D5)]

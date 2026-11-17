@@ -98,6 +98,7 @@ internal class ConsoleDriver : IConsoleDriver
             OnEvent?.Invoke(new WindowResizeEventArgs(_width, _height));
         }
 
+        // TODO: Handle longer inputs than 256 and handle when the stream is sent over several polls
         byte[] bytes = new byte[256];
         int length = PlatformDriver.PollInput(bytes, timeout);
         if (length > 0)

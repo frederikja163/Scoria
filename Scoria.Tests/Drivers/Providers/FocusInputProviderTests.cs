@@ -31,7 +31,6 @@ public class FocusInputProviderTests
     [Test]
     public void Order_ReturnsZero()
     {
-        Assert.That(_provider.Order, Is.EqualTo(0));
     }
 
     [Test]

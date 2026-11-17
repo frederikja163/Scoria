@@ -8,7 +8,6 @@ internal sealed class PasteInputProvider : IInputProvider
     private const string PasteStop = "\x1b[201~";
 
     public bool Enable => true;
-    public int Order => 0;
 
     public void Init(IConsoleDriver driver)
     {

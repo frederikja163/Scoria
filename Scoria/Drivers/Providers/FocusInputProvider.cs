@@ -7,7 +7,6 @@ internal sealed class FocusInputProvider : IInputProvider
     private const string FocusLost = $"\x1b[O";
     private const string FocusGained = $"\x1b[I";
 
-    public int Order => 0;
     public bool Enable => true;
     public void Init(IConsoleDriver driver)
     {
