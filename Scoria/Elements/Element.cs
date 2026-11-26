@@ -18,9 +18,13 @@ public abstract class Element
         Events = new EventRouter(this);
     }
 
+    /// <summary>The default horizontal position used when <see cref="X"/> resolves automatically.</summary>
     protected Pos XDefault { get; init; } = Pos.Center();
+    /// <summary>The default vertical position used when <see cref="Y"/> resolves automatically.</summary>
     protected Pos YDefault { get; init; } = Pos.Center();
+    /// <summary>The default width used when <see cref="Width"/> resolves automatically.</summary>
     protected Size WidthDefault { get; init; } = Size.Fill();
+    /// <summary>The default height used when <see cref="Height"/> resolves automatically.</summary>
     protected Size HeightDefault { get; init; } = Size.Fill();
 
     /// <summary>Horizontal position of this element within its parent.</summary>
@@ -139,11 +143,17 @@ public abstract class Element
         return _children;
     }
 
+    /// <summary>Determines whether this element accepts the given element as a parent.</summary>
+    /// <param name="parent">The candidate parent element.</param>
+    /// <returns><see langword="true"/> if the parent is accepted; otherwise <see langword="false"/>.</returns>
     protected virtual bool SupportsParent(Element? parent)
     {
         return true;
     }
 
+    /// <summary>Determines whether this element accepts the given element as a child.</summary>
+    /// <param name="element">The candidate child element.</param>
+    /// <returns><see langword="true"/> if the child is accepted; otherwise <see langword="false"/>.</returns>
     protected virtual bool SupportsChild(Element element)
     {
         return true;
@@ -161,11 +171,18 @@ public abstract class Element
         }
     }
 
+    /// <summary>Gets the layout properties that the given auto layout property depends on.</summary>
+    /// <param name="type">The layout property being resolved.</param>
+    /// <returns>The layout properties the property depends on, in dependency order.</returns>
     protected internal virtual List<LayoutProperty> ResolveAutoLayoutDependencies(LayoutPropertyType type)
     {
         return GetDefaultLayoutResolver(type).GetDependencies(new LayoutProperty(type, this));
     }
 
+    /// <summary>Resolves an auto layout property from its resolved dependency values.</summary>
+    /// <param name="type">The layout property being resolved.</param>
+    /// <param name="dependencies">The resolved values of the dependencies returned by <see cref="ResolveAutoLayoutDependencies"/>.</param>
+    /// <returns>The resolved value of the property.</returns>
     protected internal virtual int ResolveAutoLayout(LayoutPropertyType type, ref ReadOnlySpan<int> dependencies)
     {
         return GetDefaultLayoutResolver(type).Resolve(new LayoutProperty(type, this), ref dependencies);

@@ -69,11 +69,24 @@ public class MouseInputProviderTests
     }
 
     [Test]
-    public void HandleInput_ButtonUp_ReturnsDownFalse()
+    public void HandleInput_ButtonRelease_ReportsLastPressedButtonDown()
     {
-        EventArgs? result = Handle(_provider, "\x1b[<0;5;15m");
+        Handle(_provider, "\x1b[<0;5;15M");
+        EventArgs? result = Handle(_provider, "\x1b[<3;5;15m");
         Assert.That(result, Is.TypeOf<MouseButtonEventArgs>());
         var args = (MouseButtonEventArgs)result!;
+        Assert.That(args.Button, Is.EqualTo(Button.Left));
+        Assert.That(args.Down, Is.False);
+    }
+
+    [Test]
+    public void HandleInput_ButtonRelease_AfterRightPress_ReportsRight()
+    {
+        Handle(_provider, "\x1b[<2;5;15M");
+        EventArgs? result = Handle(_provider, "\x1b[<3;5;15m");
+        Assert.That(result, Is.TypeOf<MouseButtonEventArgs>());
+        var args = (MouseButtonEventArgs)result!;
+        Assert.That(args.Button, Is.EqualTo(Button.Right));
         Assert.That(args.Down, Is.False);
     }
 

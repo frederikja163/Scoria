@@ -138,7 +138,7 @@ public enum Key
     /// <summary>The F12 key.</summary>
     F12,
 
-    /// <summary>A unicode character with no named key. The character is provided by <see cref="Key.ToKey"/>.</summary>
+    /// <summary>A unicode character with no named key. The character is provided by <see cref="KeyExtensions.FromChar(char, out char?)"/>.</summary>
     Unicode = 0x8000,
 
     /// <summary>The Control modifier.</summary>

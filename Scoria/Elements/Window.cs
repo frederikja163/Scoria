@@ -45,6 +45,7 @@ public sealed class Window : Element
         }
     } = "";
 
+    /// <inheritdoc/>
     protected override bool SupportsParent(Element? parent)
     {
         return false;
@@ -91,6 +92,7 @@ public sealed class Window : Element
         return _surface;
     }
 
+    /// <inheritdoc/>
     protected override void Render(ISurface surface)
     {
         surface.Fill(Theme.BackgroundColor);

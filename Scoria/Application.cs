@@ -31,6 +31,8 @@ public sealed class Application
         new MouseInputProvider(),
         new PasteInputProvider());
 
+    /// <summary>Raised when an exception escapes input or render handling in the main loop.
+    /// If no handler is subscribed, the exception is rethrown. Handlers may call <see cref="Stop"/> to end the loop.</summary>
     public event Action<Exception>? UnhandledException = null;
 
     /// <summary>

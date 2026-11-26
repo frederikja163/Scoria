@@ -25,6 +25,7 @@ public sealed class TextElement : Element
         base.Render(surface);
     }
 
+    /// <inheritdoc/>
     protected internal override List<LayoutProperty> ResolveAutoLayoutDependencies(LayoutPropertyType type)
     {
         if (type == LayoutPropertyType.Width)
@@ -34,6 +35,7 @@ public sealed class TextElement : Element
         return [];
     }
 
+    /// <inheritdoc/>
     protected internal override int ResolveAutoLayout(LayoutPropertyType type, ref ReadOnlySpan<int> dependencies)
     {
         if (type == LayoutPropertyType.Width)

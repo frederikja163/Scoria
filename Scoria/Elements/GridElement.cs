@@ -3,14 +3,25 @@ using Scoria.Layout;
 
 namespace Scoria.Elements;
 
+/// <summary>
+/// Specifies the order in which cells are filled when elements are added without an explicit position.
+/// </summary>
 public enum GridFillMethod
 {
+    /// <summary>Fills each column top-to-bottom before moving to the next column.</summary>
     ColumnThenRow,
+    /// <summary>Fills each row left-to-right before moving to the next row.</summary>
     RowThenColumn,
+    /// <summary>Requires every element to be added with an explicit cell position.</summary>
     Explicit,
 }
+
 // TODO: Consider endpoints like resize, clear cell, expand element, AddChild(element,4xint) etc.
 // There are so many endpoints we can add here, and its mostly just syntactic sugar so its not worth it adding all of them.
+
+/// <summary>
+/// Arranges child elements in a grid of cells, with optional gaps between rows and columns.
+/// </summary>
 public sealed class GridElement : Element
 {
     internal sealed class Node : Element
@@ -49,15 +60,20 @@ public sealed class GridElement : Element
                 _ => throw new UnreachableException(),
             };
             (int cellStart, int cellLength) = range.GetOffsetAndLength(length);
-            int spacing = dependencies[0] / length;
+            int spacing = (dependencies[0] - (length - 1) * gap) / length;
             dependencies = dependencies[1..];
-            return position ? cellStart * spacing : cellLength * spacing - gap;
+            return position
+                ? cellStart * (spacing + gap)
+                : cellLength * spacing + (cellLength - 1) * gap;
         }
     }
 
     private readonly List<Node>[,] _nodes;
     private readonly Dictionary<Element, Node> _nodeMap = [];
 
+    /// <summary>Initializes a new <see cref="GridElement"/> with the specified number of columns and rows.</summary>
+    /// <param name="columns">The number of columns. Values below 1 are treated as 1.</param>
+    /// <param name="rows">The number of rows. Values below 1 are treated as 1.</param>
     public GridElement(int columns, int rows)
     {
         Columns = Math.Max(1, columns);
@@ -72,12 +88,16 @@ public sealed class GridElement : Element
         }
     }
 
+    /// <summary>Gets the number of columns in the grid.</summary>
     public int Columns { get; private set; }
 
+    /// <summary>Gets the number of rows in the grid.</summary>
     public int Rows { get; private set; }
 
+    /// <summary>Gets or sets how cells are filled when adding elements without an explicit position.</summary>
     public GridFillMethod FillMethod { get; set; } = GridFillMethod.RowThenColumn;
 
+    /// <summary>Gets or sets the horizontal gap in characters between columns.</summary>
     public int ColumnGap
     {
         get;
@@ -88,6 +108,7 @@ public sealed class GridElement : Element
         }
     }
 
+    /// <summary>Gets or sets the vertical gap in characters between rows.</summary>
     public int RowGap
     {
         get;
@@ -98,6 +119,8 @@ public sealed class GridElement : Element
         }
     }
 
+    /// <summary>Adds an element to the first empty cell according to <see cref="FillMethod"/>.</summary>
+    /// <param name="element">The element to add.</param>
     public override void AddChild(Element element)
     {
         List<Node> nodes = FindFirstEmpty(out int col, out int row);
@@ -107,10 +130,22 @@ public sealed class GridElement : Element
         nodes.Add(node);
     }
 
+    /// <summary>Adds an element to the cell at the specified column and row.</summary>
+    /// <param name="element">The element to add.</param>
+    /// <param name="col">The zero-based column index.</param>
+    /// <param name="row">The zero-based row index.</param>
     public void AddChild(Element element, int col, int row) => AddChild(element, new Range(col, col + 1), new Range(row, row + 1));
 
+    /// <summary>Adds an element to the cell at the specified column and row indices.</summary>
+    /// <param name="element">The element to add.</param>
+    /// <param name="col">The column index, supporting <see cref="Index"/> values including <c>^</c>.</param>
+    /// <param name="row">The row index, supporting <see cref="Index"/> values including <c>^</c>.</param>
     public void AddChild(Element element, Index col, Index row) => AddChild(element, new Range(col, col.Add(1)), new Range(row, row.Add(1)));
 
+    /// <summary>Adds an element spanning the given column and row ranges.</summary>
+    /// <param name="element">The element to add.</param>
+    /// <param name="colRange">The range of columns the element spans.</param>
+    /// <param name="rowRange">The range of rows the element spans.</param>
     public void AddChild(Element element, Range colRange, Range rowRange)
     {
         (int minCol, int cols) = colRange.GetOffsetAndLength(Columns);
@@ -129,6 +164,8 @@ public sealed class GridElement : Element
         }
     }
 
+    /// <summary>Removes an element from the grid.</summary>
+    /// <param name="element">The element to remove.</param>
     public override void RemoveChild(Element element)
     {
         Node node = GetNode(element);

@@ -13,8 +13,10 @@ public class LayoutException : Exception
     /// <param name="message">The error message describing the layout failure.</param>
     public LayoutException(string message) : base(message) { }
 
+    /// <summary>The layout property whose resolution failed, or <see langword="null"/> if unknown.</summary>
     public LayoutProperty? LayoutProperty { get; internal set; }
 
+    /// <summary>Returns a message that includes the layout property that failed, when known.</summary>
     public override string ToString()
     {
         if (LayoutProperty is { } property)

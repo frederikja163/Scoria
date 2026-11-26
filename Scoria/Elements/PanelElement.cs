@@ -12,6 +12,7 @@ public sealed class PanelElement : Element
     /// <summary>The title displayed in the panel border.</summary>
     public string Title { get; set; } = string.Empty;
 
+    /// <summary>The border style drawn around the panel.</summary>
     public BorderStyle BorderStyle = BorderStyle.None;
 
     /// <inheritdoc/>

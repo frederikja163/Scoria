@@ -2,10 +2,14 @@
 
 namespace Scoria.Rendering;
 
+/// <summary>Specifies the style of border drawn around a panel.</summary>
 public enum BorderStyle
 {
+    /// <summary>No border is drawn.</summary>
     None,
+    /// <summary>A single-line (thin) border is drawn.</summary>
     Thin,
+    /// <summary>A double-line (thick) border is drawn.</summary>
     Thick,
 }
 
@@ -16,6 +20,7 @@ public enum BorderStyle
 public sealed class Borders : IBorderResolver
 {
     private Borders() { }
+    /// <summary>Gets the shared <see cref="Borders"/> instance.</summary>
     public static IBorderResolver Instance { get; } = new Borders();
     private readonly char[] _borderCharacters =
     [

@@ -6,6 +6,7 @@ internal sealed class MouseInputProvider : IInputProvider
 {
     private static int _mouseX = int.MaxValue;
     private static int _mouseY = int.MaxValue;
+    private static Button _lastButton;
 
     public bool Enable => true;
 
@@ -23,7 +24,7 @@ internal sealed class MouseInputProvider : IInputProvider
 
     public AnyEventArgs? HandleInput(ref ReadOnlySpan<char> input)
     {
-        if (!TryParseSgrMouse(ref input, out int cb, out int cx, out int cy, out bool down))
+        if (!TryParseSgrMouse(ref input, out int cb, out int cx, out int cy))
         {
             return null;
         }
@@ -38,22 +39,24 @@ internal sealed class MouseInputProvider : IInputProvider
             _mouseY = cy;
             return args;
         }
-        if ((Button)(cb & 3) is Button.Left or Button.Right or Button.Middle)
-        {
-            return new MouseButtonEventArgs((Button)cb, cx, cy, down);
-        }
         if (cb is 64 or 65)
         {
             return new MouseScrollEventArgs(cx, cy, cb == 65);
         }
 
-        return null;
+        Button button = (Button)(cb & 3);
+        if (button is Button.Left or Button.Middle or Button.Right)
+        {
+            _lastButton = button;
+            return new MouseButtonEventArgs(button, cx, cy, true);
+        }
+
+        return new MouseButtonEventArgs(_lastButton, cx, cy, false);
     }
 
-    private static bool TryParseSgrMouse(ref ReadOnlySpan<char> input, out int cb, out int cx, out int cy, out bool down)
+    private static bool TryParseSgrMouse(ref ReadOnlySpan<char> input, out int cb, out int cx, out int cy)
     {
         cb = cx = cy = 0;
-        down = false;
 
         int pos = 0;
         if (!input.TryReadString(ref pos, "\x1b[<"))
@@ -74,7 +77,6 @@ internal sealed class MouseInputProvider : IInputProvider
             return false;
         }
 
-        down = input[pos] == 'M';
         pos++;
         input = input[pos..];
         return true;

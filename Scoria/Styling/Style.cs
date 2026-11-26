@@ -62,6 +62,7 @@ public struct Style() : IEquatable<Style>
     /// <summary>
     /// Initializes a new <see cref="Style"/> with the specified foreground color and optional style attributes, using a transparent background.
     /// </summary>
+    /// <param name="foreground">The foreground color.</param>
     /// <param name="styleAttributes">Text style attributes. Defaults to <see cref="StyleAttributes.None"/>.</param>
     public Style(Color foreground, StyleAttributes styleAttributes = StyleAttributes.None) : this(foreground, Color.Black, MaxAlpha, styleAttributes)
     {
@@ -70,6 +71,8 @@ public struct Style() : IEquatable<Style>
     /// <summary>
     /// Initializes a new <see cref="Style"/> with the specified foreground and background colors and optional style attributes.
     /// </summary>
+    /// <param name="foreground">The foreground color.</param>
+    /// <param name="background">The background color.</param>
     /// <param name="alpha">Alpha (opacity) of the background color (0-255).</param>
     /// <param name="styleAttributes">Text style attributes. Defaults to <see cref="StyleAttributes.None"/>.</param>
     public Style(Color foreground, Color background, byte alpha = MaxAlpha,

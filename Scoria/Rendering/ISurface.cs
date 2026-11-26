@@ -42,33 +42,35 @@ public interface ISurface
 /// </summary>
 public static class SurfaceExtensions
 {
-    /// <summary>Creates a <see cref="SubSurface"/> view into the region described by a <see cref="CalculatedLayout"/>.</summary>
+    /// <summary>Creates a <see cref="Scoria.Rendering.SubSurface"/> view into the region described by a <see cref="CalculatedLayout"/>.</summary>
     /// <param name="surface">The parent surface.</param>
     /// <param name="layout">The position and size of the sub-surface within the parent.</param>
     /// <param name="theme">The theme for the sub-surface. Defaults to the parent's theme.</param>
-    /// <returns>A <see cref="SubSurface"/> that maps to the specified region of the parent surface.</returns>
+    /// <returns>A <see cref="Scoria.Rendering.SubSurface"/> that maps to the specified region of the parent surface.</returns>
     public static SubSurface SubSurface(this ISurface surface, CalculatedLayout layout, Theme? theme = null)
     {
         return SubSurface(surface, layout.X, layout.Y, layout.Width, layout.Height, theme ?? surface.Theme);
     }
 
-    /// <summary>Creates a <see cref="SubSurface"/> view into a rectangular region of this surface.</summary>
+    /// <summary>Creates a <see cref="Scoria.Rendering.SubSurface"/> view into a rectangular region of this surface.</summary>
     /// <param name="surface">The parent surface.</param>
     /// <param name="offsetX">The X offset of the sub-surface within the parent.</param>
     /// <param name="offsetY">The Y offset of the sub-surface within the parent.</param>
     /// <param name="width">The width of the sub-surface in character cells.</param>
     /// <param name="height">The height of the sub-surface in character cells.</param>
-    /// <returns>A <see cref="SubSurface"/> that maps to the specified region of the parent surface.</returns>
+    /// <param name="theme">The theme for the sub-surface. Defaults to the parent's theme.</param>
+    /// <returns>A <see cref="Scoria.Rendering.SubSurface"/> that maps to the specified region of the parent surface.</returns>
     public static SubSurface SubSurface(this ISurface surface, int offsetX, int offsetY, int width, int height, Theme? theme = null)
     {
         return new SubSurface(surface, offsetX, offsetY, width, height, theme ?? surface.Theme);
     }
 
-    /// <summary>Creates a <see cref="SubSurface"/> view into a region of this surface specified by <see cref="Range"/> values.</summary>
+    /// <summary>Creates a <see cref="Scoria.Rendering.SubSurface"/> view into a region of this surface specified by <see cref="Range"/> values.</summary>
     /// <param name="surface">The parent surface.</param>
     /// <param name="x">The range of columns to include.</param>
     /// <param name="y">The range of rows to include.</param>
-    /// <returns>A <see cref="SubSurface"/> that maps to the specified range of the parent surface.</returns>
+    /// <param name="theme">The theme for the sub-surface. Defaults to the parent's theme.</param>
+    /// <returns>A <see cref="Scoria.Rendering.SubSurface"/> that maps to the specified range of the parent surface.</returns>
     public static SubSurface SubSurface(this ISurface surface, Range x, Range y, Theme? theme = null)
     {
         (int offsetX, int width) = x.GetOffsetAndLength(surface.Width);
@@ -127,6 +129,7 @@ public static class SurfaceExtensions
     /// <param name="source">The target surface to write from.</param>
     /// <param name="xOffset">The X offset on the target surface where the source will be placed.</param>
     /// <param name="yOffset">The Y offset on the target surface where the source will be placed.</param>
+    /// <param name="alpha">The opacity (0-255) applied to the composited source surface.</param>
     public static void Write(this ISurface target, ISurface source, int xOffset, int yOffset, byte alpha = Style.MaxAlpha)
     {
         int w = Math.Min(xOffset + source.Width, target.Width);
