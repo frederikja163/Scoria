@@ -68,7 +68,7 @@ public sealed class GridElement : Element
         }
     }
 
-    private readonly List<Node>[,] _nodes;
+    private List<Node>[,] _nodes;
     private readonly Dictionary<Element, Node> _nodeMap = [];
 
     /// <summary>Initializes a new <see cref="GridElement"/> with the specified number of columns and rows.</summary>
@@ -126,7 +126,7 @@ public sealed class GridElement : Element
         List<Node> nodes = FindFirstEmpty(out int col, out int row);
         Node node = new(this, element, new(col, col + 1), new(row, row + 1));
         base.AddChild(node);
-        _nodeMap.Add(element, node);
+        _nodeMap[element] = node;
         nodes.Add(node);
     }
 
@@ -153,7 +153,7 @@ public sealed class GridElement : Element
 
         Node node = new(this, element, colRange, rowRange);
         base.AddChild(node);
-        _nodeMap.Add(element, node);
+        _nodeMap[element] = node;
         for (int c = 0; c < cols; c++)
         {
             for (int r = 0; r < rows; r++)
@@ -181,6 +181,78 @@ public sealed class GridElement : Element
                 List<Node> nodes = _nodes[c + minCol, r + minRow];
                 nodes.Remove(node);
             }
+        }
+    }
+
+    public void Resize(int cols, int rows)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cols);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rows);
+        // int minCol = Math.Min(cols, Columns);
+        // int minRow = Math.Min(rows, Rows);
+        // int maxCol = Math.Max(cols, Columns);
+        // int maxRow = Math.Max(rows, Rows);
+
+        List<Node>[,] newNodes = new List<Node>[cols, rows];
+        for (int c = 0; c < cols; c++)
+        {
+            for (int r = 0; r < rows; r++)
+            {
+                newNodes[c, r] = [];
+                // // Copy intersecting nodes.
+                // if (c < minCol && r < minRow)
+                // {
+                //     _nodes[c, r] = newNodes[c, r];
+                //     continue;
+                // }
+                // // Create new empty nodes in new area.
+                // if (c >= Columns || r >= Rows)
+                // {
+                //     _nodes[c, r] = [];
+                //     continue;
+                // }
+                // // Re-size elements extending outside new area.
+                // if (c > cols)
+                // {
+                //     foreach (Node node in _nodes[c, r])
+                //     {
+                //         Range range = node.Columns;
+                //         node.Columns = ResizeRange(range, Columns, cols);
+                //     }
+                // }
+                // if (r > rows)
+                // {
+                //     foreach (Node node in _nodes[c, r])
+                //     {
+                //         Range range = node.Rows;
+                //         node.Rows = ResizeRange(range, Rows, rows);
+                //     }
+                // }
+            }
+        }
+
+
+        int oldCols = Columns;
+        int oldRows = Rows;
+        Columns = cols;
+        Rows = rows;
+        _nodes = newNodes;
+        foreach ((Element element, Node node) in _nodeMap)
+        {
+            Range newCols = ResizeRange(node.Columns, oldCols, Columns);
+            Range newRows = ResizeRange(node.Rows, oldRows, Rows);
+            node.RemoveChild(element);
+            AddChild(element, newCols, newRows);
+            base.RemoveChild(node);
+        }
+
+        SetNeedsRender();
+
+        Range ResizeRange(Range range, int oldSize, int newSize)
+        {
+            Index start = range.Start.Add(newSize - oldSize);
+            Index end = range.End.Add(newSize - oldSize);
+            return new Range(start, end);
         }
     }
 
